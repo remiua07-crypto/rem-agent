@@ -26,11 +26,26 @@
 - Proxy VPN: HTTP 127.0.0.1:1090 / SOCKS5 127.0.0.1:1091 (xray failover).
 - Token GitHub: dùng qua proxy. Repo remote sẽ dùng URL có token.
 
+## Phiên 1 — XONG GIAI ĐOẠN 1 (nghiên cứu khảo sát) (27/08/2026)
+Chi tiết đầy đủ: `docs/ghai-doan-1-khao-sat.md`. Tóm tắt:
+
+### Hiện thực phải nắm
+- **4B = "sàn" của tool-calling đa bước đáng tin, sàn không phải đất vững.**
+  Trên CPU i3-4005U yếu, REM = trợ lý sửa file/task 1-2 bước, offline. KHÔNG phải
+  agent tự động hoàn hảo (Claude Code kiểu cần GPU 24GB).
+
+### Combo đề xuất (kết luận nghiên cứu)
+- **Runtime**: llama.cpp / **llama-server** (`--jinja` BẮT BUỘC cho tool-calling,
+  `--ctx-size ≥16384`, `-t 4`). Nhẹ nhất, tốt nhất CPU.
+- **Model**: **Qwen3-4B-Instruct Q4_K_M (~2.5-3GB)** — tool-calling tốt nhất cỡ 4B.
+  (Test thêm `Qwen3-4B-toolcalling` nếu tool-call kém.) Dưới 4B không đáng cho agent thật.
+- **Harness (khung agent)**: **Pi (pi-coding-agent)** — hệ prompt NGẮN NHẤT + 4 tool,
+  phù hợp nhất model nhỏ. Backup: **llama-agent** (single binary cực nhẹ), **Aider**.
+  TRÁNH: OpenCode (prompt 10k tok + nghi gọi mạng đặt tên session = phá offline), Cline/Roo,
+  Open WebUI, Claude Code/Codex local.
+
 ### TODO tiếp theo
-- [ ] Giai đoạn 1 — Nghiên cứu khảo sát (chỉ đọc, không tốn quota):
-  - Model nguồn mở nhỏ cho code: Qwen2.5-Coder (1.5/3/7B), Llama, DeepSeek-Coder, TinyLlama...
-  - Runtime chạy CPU: llama.cpp / llama-server (bản CPU AVX2).
-  - Agent harness mở chạy được với model local nhỏ: Aider, OpenCode, llama.cpp agent, llama-swap...
-  - Xác định combo tối ưu nhất (model + runtime + harness) đúng giới hạn máy.
-- [ ] Giai đoạn 2 — Chọn đế + tinh chỉnh thành REM trên GitHub Actions.
-- [ ] Giai đoạn 3 — Script `rem` chạy agent trên máy.
+- [ ] Giai đoạn 2 — Chọn đế Qwen3-4B + finetune (LoRA/QLoRA) thành REM trên GitHub Actions
+      (quota free). Nghiên cứu phương pháp finetune nhẹ + dataset hội thoại/fix-code.
+- [ ] Giai đoạn 3 — Script `rem` (bootstrap llama-server + Pi/llama-agent) chạy trên máy.
+- [ ] (Sau) Test benchmark thật trên máy: tốc độ tok/s, HumanEval nhỏ.
